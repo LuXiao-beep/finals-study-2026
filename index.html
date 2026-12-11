@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Vault" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Vault</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-glow: radial-gradient(circle at 15% 0%, rgba(56,189,248,0.14), transparent 45%), radial-gradient(circle at 85% 10%, rgba(168,85,247,0.12), transparent 40%);
+      --panel: rgba(30, 41, 59, 0.82);
+      --panel-solid: #1e293b;
+      --panel-2: rgba(51, 65, 85, 0.55);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.85), rgba(15, 23, 42, 0.92));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 26px 16px;
+    }
+    .header-top {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header .sub { color: #cbd5e1; font-size: 13px; margin-top: 2px; }
+    .kpi-bar {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .progress-track { height: 6px; background: rgba(148,163,184,0.2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 999px; transition: width .3s ease; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 24px;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      justify-content: center;
+    }
+    nav button {
+      background: var(--panel);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 9px 17px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all .18s ease;
+    }
+    nav button:hover { border-color: var(--accent); color: #fff; transform: translateY(-1px); }
+    nav button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3);
+    }
+
+    main { max-width: 1120px; margin: 22px auto; padding: 0 20px 64px; }
+    .tab { display: none; animation: fadeIn .2s ease; }
+    .tab.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+    .badge.ok { background: rgba(52, 211, 153, 0.15); color: var(--green); }
+    .badge.danger { background: rgba(251, 113, 133, 0.16); color: var(--red); }
+    .muted { color: var(--muted); font-size: 13px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      transition: .15s;
+    }
+    .todo-item:hover { border-color: rgba(56, 189, 248, 0.35); }
+    .todo-item.done { opacity: 0.5; text-decoration: line-through; }
+    .todo-item input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+      transition: .15s;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.ok { background: var(--green); color: #064e3b; }
+    .btn.danger { background: var(--red); color: #450a0a; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    select {
+      background: var(--panel-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .flashcard {
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 34px 28px;
+      min-height: 240px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+      transition: .2s;
+    }
+    .flashcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .flashcard .q { font-size: 21px; font-weight: 800; line-height: 1.5; }
+    .flashcard .a { margin-top: 18px; padding-top: 18px; border-top: 1px dashed rgba(148,163,184,0.3); color: #d1fae5; font-size: 16px; }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 16px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: .15s;
+    }
+    .quiz-opt:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .quiz-opt.correct { background: rgba(6, 95, 70, 0.85); border-color: var(--green); }
+    .quiz-opt.wrong { background: rgba(127, 29, 29, 0.85); border-color: var(--red); }
+
+    .timer-box {
+      font-size: 40px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+      color: #7dd3fc;
+    }
+    .speech-sec {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .speech-en { font-size: 16px; color: #f1f5f9; margin: 10px 0; }
+    .speech-zh { font-size: 14px; color: var(--muted); }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: rgba(15,23,42,0.7);
+      font-size: 11px;
+      color: var(--muted);
+    }
+  
+    @media (max-width: 640px) {
+      header { padding: 14px 14px 12px; }
+      header h1 { font-size: 20px; }
+      .kpi-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .kpi { padding: 8px 10px; }
+      .kpi .val { font-size: 16px; }
+      nav { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 10px 12px; -webkit-overflow-scrolling: touch; }
+      nav button { flex: 0 0 auto; padding: 8px 13px; font-size: 13px; }
+      main { margin: 14px auto; padding: 0 12px 48px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+      .flashcard { padding: 22px 18px; min-height: 190px; }
+      .flashcard .q { font-size: 18px; }
+      .quiz-opt { padding: 14px 12px; font-size: 15px; }
+      .btn { padding: 10px 14px; font-size: 14px; }
+      .timer-box { font-size: 32px; }
+      .kbd { display: none; }
+    }
+    #lock-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      width: 100%; max-width: 380px; background: rgba(30,41,59,0.92); border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 20px; padding: 28px 24px; text-align: center; box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+    }
+    .lock-card input[type=password] {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.3);
+      background: #0f172a; color: #f8fafc; font-size: 16px; margin: 14px 0 10px; text-align: center;
+    }
+</style>
+</head>
+<body>
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div style="font-size:38px;margin-bottom:8px;">🔒</div>
+      <h2 style="margin:0 0 6px;font-size:20px;">私人複習室</h2>
+      <div class="muted">內容已使用 AES-256-GCM 加密保護</div>
+      <form id="unlock-form">
+        <input type="password" id="pw-input" placeholder="請輸入通關密碼" autocomplete="current-password" required />
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#cbd5e1;margin-bottom:14px;cursor:pointer;">
+          <input type="checkbox" id="remember-pw" checked /> 記住密碼（下次自動解鎖）
+        </label>
+        <button type="submit" class="btn" id="unlock-btn" style="width:100%;">解鎖進入</button>
+      </form>
+      <div id="unlock-err" style="color:#fb7185;font-size:13px;margin-top:10px;"></div>
+    </div>
+  </div>
+  <div id="app-root" style="display:none;"></div>
+
+  <script>
+    const SALT_B64 = "BmIGD4KNzhrIzTbkzPYSFw==";
+    const PW_KEY = "study_vault_pw_v1";
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveKey(password) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(SALT_B64), iterations: 200000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+    }
+
+    async function fetchAndDecrypt(url, key) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("fetch failed: " + url);
+      const buf = new Uint8Array(await resp.arrayBuffer());
+      const iv = buf.slice(0, 12);
+      const ct = buf.slice(12);
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+      return new Uint8Array(plain);
+    }
+
+    window.lockApp = () => {
+      localStorage.removeItem(PW_KEY);
+      location.reload();
+    };
+
+    async function unlock(password, savePw) {
+      const btn = document.getElementById("unlock-btn");
+      const err = document.getElementById("unlock-err");
+      btn.disabled = true; btn.textContent = "解密中..."; err.textContent = "";
+      try {
+        const key = await deriveKey(password);
+        const dec = new TextDecoder();
+        const [dataBytes, appBytes, normBytes, slowBytes] = await Promise.all([
+          fetchAndDecrypt("data.enc", key),
+          fetchAndDecrypt("app.enc", key),
+          fetchAndDecrypt("audio_normal.enc", key),
+          fetchAndDecrypt("audio_slow.enc", key)
+        ]);
+        if (savePw) localStorage.setItem(PW_KEY, password);
+        else localStorage.removeItem(PW_KEY);
+
+        const dataScript = document.createElement("script");
+        dataScript.textContent = dec.decode(dataBytes);
+        document.head.appendChild(dataScript);
+
+        const bundle = JSON.parse(dec.decode(appBytes));
+        document.getElementById("lock-screen").style.display = "none";
+        const root = document.getElementById("app-root");
+        root.innerHTML = bundle.bodyHtml;
+        root.style.display = "block";
+
+        const normUrl = URL.createObjectURL(new Blob([normBytes], { type: "audio/mpeg" }));
+        const slowUrl = URL.createObjectURL(new Blob([slowBytes], { type: "audio/mpeg" }));
+        const a1 = document.getElementById("audio-normal");
+        const a2 = document.getElementById("audio-slow");
+        if (a1) a1.src = normUrl;
+        if (a2) a2.src = slowUrl;
+
+        const appScript = document.createElement("script");
+        appScript.textContent = bundle.appScript;
+        document.body.appendChild(appScript);
+      } catch (e) {
+        localStorage.removeItem(PW_KEY);
+        err.textContent = "密碼錯誤或解密失敗，請重試。";
+        btn.disabled = false; btn.textContent = "解鎖進入";
+      }
+    }
+
+    document.getElementById("unlock-form").onsubmit = e => {
+      e.preventDefault();
+      unlock(document.getElementById("pw-input").value.trim(), document.getElementById("remember-pw").checked);
+    };
+
+    const saved = localStorage.getItem(PW_KEY);
+    if (saved) unlock(saved, true);
+  </script>
+</body>
+</html>
